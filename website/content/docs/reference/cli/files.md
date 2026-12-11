@@ -1,6 +1,6 @@
 ---
 title: mergeway-cli files
-description: List YAML files included by entity definitions.
+description: List YAML and OKF files included by entity definitions.
 weight: 110
 aliases: [/cli-reference/files.html, /cli-reference/files/]
 ---
@@ -15,7 +15,7 @@ mergeway-cli [global flags] files [--type <entity>] [--group]
 
 ## Output, effects, and exits
 
-Prints sorted `{type, file}` entries for YAML includes only; inline and JSON sources are excluded. It changes no files. Success exits `0`; unknown entities, ambiguous configured files, or load/filesystem errors exit `1`.
+Prints sorted `{type, file}` entries for YAML and Open Knowledge Format (`.md` and `.okf`) includes; inline and JSON sources are excluded. It changes no files. Success exits `0`; unknown entities, ambiguous configured files, or load/filesystem errors exit `1`.
 
 ```sh
 mergeway-cli --root examples/full --format json files --group

@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/mergewayhq/mergeway-cli/internal/config"
+	"github.com/mergewayhq/mergeway-cli/internal/okf"
 	"github.com/spf13/cobra"
 	"gopkg.in/yaml.v3"
 )
@@ -25,7 +26,7 @@ func newFilesCommand() *cobra.Command {
 
 	cmd := &cobra.Command{
 		Use:   "files",
-		Short: "List included YAML files and their entity types",
+		Short: "List included YAML and OKF files and their entity types",
 		RunE: func(cmd *cobra.Command, args []string) error {
 			ctx, err := contextFromCommand(cmd)
 			if err != nil {
@@ -132,7 +133,7 @@ func collectListFileEntries(root string, cfg *config.Config, typeName string, gr
 				}
 				absMatch = filepath.Clean(absMatch)
 
-				if !isYAMLPath(absMatch) {
+				if !isListableDataPath(absMatch) {
 					continue
 				}
 				if err := files.add(absMatch, typeDef); err != nil {
@@ -141,7 +142,7 @@ func collectListFileEntries(root string, cfg *config.Config, typeName string, gr
 
 				entryPath := displayWorkspacePath(absRoot, absMatch)
 				if group && include.Selector == "" && fileNameHasGlob(include.Path) {
-					if multi, ok := yamlFileContainsItems(absMatch); ok && !multi {
+					if multi, ok := fileContainsItems(absMatch); ok && !multi {
 						entryPath = displayWorkspacePath(absRoot, filepath.Join(filepath.Dir(absMatch), filepath.Base(pattern)))
 					}
 				}
@@ -162,9 +163,9 @@ func collectListFileEntries(root string, cfg *config.Config, typeName string, gr
 	return result, nil
 }
 
-func isYAMLPath(path string) bool {
+func isListableDataPath(path string) bool {
 	ext := strings.ToLower(filepath.Ext(path))
-	return ext == ".yaml" || ext == ".yml"
+	return ext == ".yaml" || ext == ".yml" || okf.IsFile(path)
 }
 
 func includeHasGlob(path string) bool {
@@ -175,7 +176,13 @@ func fileNameHasGlob(path string) bool {
 	return includeHasGlob(filepath.Base(path))
 }
 
-func yamlFileContainsItems(path string) (multi bool, ok bool) {
+func fileContainsItems(path string) (multi bool, ok bool) {
+	// OKF documents always represent one object; their Markdown bodies are not
+	// YAML and must not be passed to the generic YAML decoder below.
+	if okf.IsFile(path) {
+		return false, true
+	}
+
 	body, err := os.ReadFile(path)
 	if err != nil {
 		return false, false

@@ -29,6 +29,54 @@ func TestFilesExamplesJSON(t *testing.T) {
 	}
 }
 
+func TestFilesOKFExample(t *testing.T) {
+	root, err := filepath.Abs(filepath.Join("..", "..", "examples", "okf"))
+	if err != nil {
+		t.Fatalf("abs path: %v", err)
+	}
+
+	for _, test := range []struct {
+		name     string
+		args     []string
+		expected []map[string]string
+	}{
+		{
+			name: "files",
+			expected: []map[string]string{
+				{"type": "Knowledge", "file": "data/concepts/customer-orders.md"},
+				{"type": "Knowledge", "file": "data/concepts/order-returns.okf"},
+			},
+		},
+		{
+			name: "grouped",
+			args: []string{"--group"},
+			expected: []map[string]string{
+				{"type": "Knowledge", "file": "data/concepts/*.md"},
+				{"type": "Knowledge", "file": "data/concepts/*.okf"},
+			},
+		},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			stdout := &bytes.Buffer{}
+			stderr := &bytes.Buffer{}
+			args := append([]string{"--root", root, "--format", "json", "files"}, test.args...)
+
+			code := Run(args, stdout, stderr)
+			if code != 0 {
+				t.Fatalf("files exit %d stdout %s stderr %s", code, stdout.String(), stderr.String())
+			}
+
+			var entries []map[string]string
+			if err := json.Unmarshal(stdout.Bytes(), &entries); err != nil {
+				t.Fatalf("expected json output, got parse error: %v\nbody:\n%s", err, stdout.String())
+			}
+			if !reflect.DeepEqual(entries, test.expected) {
+				t.Fatalf("expected %v, got %v", test.expected, entries)
+			}
+		})
+	}
+}
+
 func TestInheritanceExampleCommands(t *testing.T) {
 	root, err := filepath.Abs(filepath.Join("..", "..", "examples", "inheritance"))
 	if err != nil {

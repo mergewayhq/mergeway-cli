@@ -1,10 +1,10 @@
 ---
 title: "mergeway-cli files"
 linkTitle: "files"
-description: "List included YAML data files, or grouped storage containers, together with the entity type."
+description: "List included YAML and OKF data files, or grouped storage containers, together with the entity type."
 ---
 
-> **Synopsis:** List included YAML data files, or grouped storage containers, together with their entity types.
+> **Synopsis:** List included YAML and OKF data files, or grouped storage containers, together with their entity types.
 
 ## Usage
 
@@ -17,11 +17,11 @@ mergeway-cli [global flags] files [--type <type>] [--group]
 | `--type`  | Optional. Restrict output to one entity type.                               |
 | `--group` | Optional. Collapse one-object-per-file directories to their wildcard path. |
 
-The command only lists YAML-backed files matched by entity `include` globs. Inline records and JSON files are excluded.
+The command lists YAML-backed and Open Knowledge Format (`.md` and `.okf`) files matched by entity `include` globs. Inline records and JSON files are excluded.
 
 ## Example
 
-List every included YAML data file:
+List every included YAML or OKF data file:
 
 ```bash
 mergeway-cli files
