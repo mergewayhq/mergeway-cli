@@ -17,7 +17,7 @@ Run the configured command directly with the same absolute paths. Diagnostics ar
 /absolute/path/to/mergeway-mcp --root /absolute/path/to/repository < /dev/null
 ```
 
-Check that the root exists, contains `mergeway.yaml` or `mergeway.yml` directly, and every `--entity` uses exact case. Exit `2` indicates flags; exit `1` indicates repository or server startup/runtime.
+Check that each root exists and every `--entity` uses exact case. For nested configurations, use `--discover` at startup or call `workspace_discover` within the client. Exit `2` indicates flags; exit `1` indicates repository or server startup/runtime.
 
 ## The client reports invalid JSON or loses the stdio connection
 
@@ -27,11 +27,11 @@ Use an absolute executable and root path because GUI clients can have a smaller 
 
 ## Tools are missing or access is denied
 
-The released catalog is exactly `entity_list`, `entity_show`, `object_list`, `object_get`, `repository_export`, and `files_list`. Check client-side tool filters as well as repeated server `--entity` flags. An unknown entity did not exist in the reloaded config; an entity-not-allowed error means it exists but was excluded at startup.
+The released catalog is exactly `workspace_list`, `workspace_discover`, `entity_list`, `entity_show`, `object_list`, `object_get`, `repository_export`, and `files_list`. If multiple workspaces are registered, include the `workspace` name in inspection requests. Check client-side tool filters as well as repeated server `--entity` flags. An unknown entity did not exist in the reloaded config; an entity-not-allowed error means it exists but was excluded at startup.
 
 ## Saved changes do not appear
 
-Each request reloads files from disk; unsaved editor buffers are invisible. Save, run `mergeway-cli validate`, and call the tool again. Restart if you changed the entity set supplied through `--entity`.
+Each inspection request reloads files from disk; unsaved editor buffers are invisible. Save, run `mergeway-cli validate`, and call the tool again. Call `workspace_discover` after adding or removing configuration files. Restart if you changed the entity set supplied through `--entity`.
 
 ## HTTP returns 404 or cannot connect
 

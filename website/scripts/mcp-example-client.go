@@ -64,6 +64,8 @@ func main() {
 		name string
 		args map[string]any
 	}{
+		{name: "workspace_list", args: map[string]any{}},
+		{name: "workspace_discover", args: map[string]any{}},
 		{name: "entity_list", args: map[string]any{}},
 		{name: "entity_show", args: map[string]any{"entity": "User"}},
 		{name: "object_list", args: map[string]any{"entity": "User"}},

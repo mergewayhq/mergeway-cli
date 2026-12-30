@@ -134,6 +134,7 @@ Current limitations:
 - Build it locally with `make build` or `make build-mcp`, or extract it from a release archive.
 - Use stdio by default for MCP clients that launch a subprocess.
 - Use `--transport=http` when you need a streamable HTTP endpoint instead.
+- Expose multiple workspaces with repeated `--root name=path` flags, or use `--root /path/to/repo --discover` to find nested configurations. Agents can call `workspace_discover` to refresh the list.
 - Scope access with repeated `--entity` flags when a client should only see specific exact entity names.
 - The server does not allow create, update, or delete operations.
 - MCP startup and flags are documented here:

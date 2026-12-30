@@ -84,6 +84,20 @@ args = ["--root", "/abs/path/to/repo", "--entity", "User", "--entity", "Post"]
 
 Run `codex mcp list` to confirm that Codex sees the server.
 
+## Multiple workspaces
+
+To expose multiple configurations in a single repository, use the parent directory and startup discovery:
+
+```toml
+[mcp_servers.mergeway]
+command = "mergeway-mcp"
+args = ["--root", "/abs/path/to/repo", "--discover"]
+```
+
+For explicit names, use `args = ["--root", "inventory=/abs/path/to/repo/inventory", "--root", "infrastructure=/abs/path/to/repo/infrastructure"]`. The same arguments work with Claude's stdio server configuration.
+
+Ask the agent to call `workspace_discover` to scan or refresh the workspaces at any time, then use `workspace_list` to select a workspace for inspection.
+
 ## Example Prompts
 
 Once the client connects, ask for repository inspection tasks such as:

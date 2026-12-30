@@ -306,7 +306,7 @@ func (s *Service) requireVisibleEntity(cfg *config.Config, typeName string) (*co
 }
 
 func (s *Service) isEntityAllowed(typeName string) bool {
-	if s == nil || len(s.allowed) == 0 {
+	if s == nil || s.allowed == nil {
 		return true
 	}
 	_, ok := s.allowed[typeName]

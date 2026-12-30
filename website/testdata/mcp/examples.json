@@ -6,9 +6,37 @@
     "files_list",
     "object_get",
     "object_list",
-    "repository_export"
+    "repository_export",
+    "workspace_discover",
+    "workspace_list"
   ],
   "examples": [
+    {
+      "tool": "workspace_list",
+      "request": {},
+      "result": {
+        "workspaces": [
+          {
+            "config_path": "<ROOT>/mergeway.yaml",
+            "name": ".",
+            "root": "<ROOT>"
+          }
+        ]
+      }
+    },
+    {
+      "tool": "workspace_discover",
+      "request": {},
+      "result": {
+        "workspaces": [
+          {
+            "config_path": "<ROOT>/mergeway.yaml",
+            "name": ".",
+            "root": "<ROOT>"
+          }
+        ]
+      }
+    },
     {
       "tool": "entity_list",
       "request": {},

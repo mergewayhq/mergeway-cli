@@ -29,4 +29,4 @@ args = [
 
 Restart the client. `entity_list` should return only `Post` and `User`; `entity_show` for `Comment` should fail with `entity_not_allowed`. Names are case-sensitive. Inheritance does not widen the rule: allowing a parent does not allow its descendants.
 
-The allow-list filters all six tool results, including export and backing paths. It does not redact fields inside allowed records, hide referenced identifiers or schema relationships, limit the server process's filesystem permissions, authenticate an HTTP client, validate prompt content, or prevent the AI client from using unrelated capabilities. See the full [security boundary](../../../explanation/mcp-access-security/).
+The allow-list filters all six inspection tool results across workspaces, including export and backing paths. It does not redact fields inside allowed records, hide referenced identifiers or schema relationships, limit the server process's filesystem permissions, authenticate an HTTP client, validate prompt content, or prevent the AI client from using unrelated capabilities. See the full [security boundary](../../../explanation/mcp-access-security/).

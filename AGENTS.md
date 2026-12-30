@@ -8,6 +8,7 @@
   - `internal/config`: Modular configuration loader (`model.go`, `raw.go`, `load.go`, `normalize.go`).
   - `internal/data`: Modular store layer (`model.go`, `store_ops.go`, `load.go`, `fileio.go`, `util.go`).
   - `internal/validation`: Modular validation pipeline (`types.go`, `validate.go`, `collect.go`, `schema.go`, `field.go`, `references.go`, `parse.go`, `util.go`).
+  - `internal/mcp`: Read-only workspace query services, a named workspace registry with recursive discovery, and shared stdio/HTTP tool handlers. `internal/mcpcmd` validates MCP startup flags.
   - `internal/cli`: CLI entrypoints split by command (`root.go`, `init.go`, `type.go`, `object.go`, `validate.go`, `config_cmd.go`, `helpers.go`).
   - `examples/`: Reference datasets used by tests and e2e workflows.
   - `scripts/`, `Makefile`, `.github/workflows/ci.yml`: Tooling for fmt, lint, test, release binaries.

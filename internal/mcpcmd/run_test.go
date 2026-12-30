@@ -148,3 +148,32 @@ func runForTest(t *testing.T, args []string, start StartFunc) (int, string, stri
 	code := Run(context.Background(), args, strings.NewReader(""), &stdout, &stderr, Options{Start: start})
 	return code, stdout.String(), stderr.String()
 }
+
+func TestRunMultipleNamedRoots(t *testing.T) {
+	root := filepath.Join("..", "..", "examples", "full")
+	other := filepath.Join("..", "data", "testdata", "repo")
+	code, _, stderr := runForTest(t, []string{"--root", "one=" + root, "--root", "two=" + other}, func(_ context.Context, invocation Invocation) error {
+		workspaces := invocation.Registry.List()
+		if len(workspaces) != 2 || workspaces[0].Name != "one" || workspaces[1].Name != "two" {
+			t.Fatalf("unexpected workspaces: %+v", workspaces)
+		}
+		return nil
+	})
+	if code != 0 {
+		t.Fatalf("exit code %d: %s", code, stderr)
+	}
+}
+
+func TestRunDiscoversNestedWorkspaceAtStartup(t *testing.T) {
+	root := filepath.Join("..", "..", "examples", "external-root-path")
+	code, _, stderr := runForTest(t, []string{"--root", root, "--discover", "--entity", "Product"}, func(_ context.Context, invocation Invocation) error {
+		workspaces := invocation.Registry.List()
+		if len(workspaces) != 1 || workspaces[0].Name != "primary" {
+			t.Fatalf("unexpected workspaces: %+v", workspaces)
+		}
+		return nil
+	})
+	if code != 0 {
+		t.Fatalf("exit code %d: %s", code, stderr)
+	}
+}

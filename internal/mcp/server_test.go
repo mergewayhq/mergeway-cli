@@ -43,6 +43,8 @@ func TestNewServerRegistersInitialReadOnlyTools(t *testing.T) {
 	sort.Strings(got)
 
 	want := []string{
+		ToolWorkspaceList,
+		ToolWorkspaceDiscover,
 		ToolEntityList,
 		ToolEntityShow,
 		ToolFilesList,

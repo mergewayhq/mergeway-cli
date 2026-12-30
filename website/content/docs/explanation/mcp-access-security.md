@@ -8,7 +8,7 @@ bookToC: true
 
 # MCP access and security
 
-`mergeway-mcp` separates mutation authority from inspection. Its catalog contains six query tools and no create, update, delete, shell, or arbitrary file-read tool. Calls reload saved repository state but never persist changes.
+`mergeway-mcp` separates mutation authority from inspection. Its catalog contains eight read-only tools and no create, update, delete, shell, or arbitrary file-read tool. Calls reload saved repository state but never persist changes.
 
 ## What read-only guarantees
 
@@ -18,7 +18,9 @@ Repository content is untrusted input. A record can contain text that looks like
 
 ## What the entity allow-list guarantees
 
-With no `--entity`, every configured entity is visible. With one or more flags, each tool permits only those exact names. Listing and whole-repository operations filter to that set; direct calls for another existing entity fail. Inheritance does not implicitly expose descendants.
+Discovery tools reveal workspace names and configuration paths beneath the operator-configured roots. An agent can trigger recursive discovery on those roots, including when startup discovery was disabled. The root directories therefore define the discovery scope.
+
+With no `--entity`, every configured entity is visible. With one or more flags, inspection within every workspace permits only those exact names. Listing and whole-repository operations filter to that set; direct calls for another existing entity fail. Inheritance does not implicitly expose descendants.
 
 The allow-list does not:
 

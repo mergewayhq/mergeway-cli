@@ -19,17 +19,20 @@ import (
 )
 
 const (
-	ToolEntityList       = "entity_list"
-	ToolEntityShow       = "entity_show"
-	ToolObjectList       = "object_list"
-	ToolObjectGet        = "object_get"
-	ToolRepositoryExport = "repository_export"
-	ToolFilesList        = "files_list"
+	ToolWorkspaceList     = "workspace_list"
+	ToolWorkspaceDiscover = "workspace_discover"
+	ToolEntityList        = "entity_list"
+	ToolEntityShow        = "entity_show"
+	ToolObjectList        = "object_list"
+	ToolObjectGet         = "object_get"
+	ToolRepositoryExport  = "repository_export"
+	ToolFilesList         = "files_list"
 )
 
 // RunOptions configures server startup for the currently supported transports.
 type RunOptions struct {
 	Service      *Service
+	Registry     *Registry
 	Transport    string
 	Stdin        io.Reader
 	Stdout       io.Writer
@@ -43,19 +46,45 @@ func NewServer(service *Service) *sdkmcp.Server {
 		panic("mcp: service is required")
 	}
 
+	return NewRegistryServer(registryForService(service))
+}
+
+// NewRegistryServer exposes all workspace tools through a shared registry.
+func NewRegistryServer(registry *Registry) *sdkmcp.Server {
 	server := sdkmcp.NewServer(&sdkmcp.Implementation{
 		Name:    "mergeway-mcp",
 		Version: version.Number,
 	}, &sdkmcp.ServerOptions{
-		Instructions: "Read-only Mergeway repository inspection server. Use the provided tools to inspect entities, objects, exports, and backing files. Modification is not supported.",
+		Instructions: "Read-only Mergeway repository inspection server. Use workspace_list to select a workspace, or workspace_discover to scan configured roots. Select a workspace for entity, object, export, and file inspection.",
+	})
+
+	sdkmcp.AddTool(server, &sdkmcp.Tool{
+		Name:        ToolWorkspaceList,
+		Description: "List registered Mergeway workspaces and their names for use in inspection tools.",
+	}, func(ctx context.Context, req *sdkmcp.CallToolRequest, in struct{}) (*sdkmcp.CallToolResult, workspaceListOutput, error) {
+		return nil, workspaceListOutput{Workspaces: registry.List()}, nil
+	})
+	sdkmcp.AddTool(server, &sdkmcp.Tool{
+		Name:        ToolWorkspaceDiscover,
+		Description: "Recursively discover and refresh Mergeway workspaces under the configured server roots.",
+	}, func(ctx context.Context, req *sdkmcp.CallToolRequest, in struct{}) (*sdkmcp.CallToolResult, workspaceListOutput, error) {
+		workspaces, err := registry.Discover(ctx)
+		if err != nil {
+			return nil, workspaceListOutput{}, protocolError(err)
+		}
+		return nil, workspaceListOutput{Workspaces: workspaces}, nil
 	})
 
 	sdkmcp.AddTool(server, &sdkmcp.Tool{
 		Name:        ToolEntityList,
 		Description: "List visible Mergeway entities after allow-list filtering.",
-	}, func(ctx context.Context, req *sdkmcp.CallToolRequest, in struct{}) (*sdkmcp.CallToolResult, entityListOutput, error) {
+	}, func(ctx context.Context, req *sdkmcp.CallToolRequest, in entityListInput) (*sdkmcp.CallToolResult, entityListOutput, error) {
 		_ = ctx
 		_ = req
+		service, err := registry.service(in.Workspace)
+		if err != nil {
+			return nil, entityListOutput{}, protocolError(err)
+		}
 		entities, err := service.EntityList()
 		if err != nil {
 			return nil, entityListOutput{}, protocolError(err)
@@ -72,6 +101,10 @@ func NewServer(service *Service) *sdkmcp.Server {
 		if err := requireEntity(in.Entity); err != nil {
 			return nil, entityShowOutput{}, err
 		}
+		service, err := registry.service(in.Workspace)
+		if err != nil {
+			return nil, entityShowOutput{}, protocolError(err)
+		}
 		schema, err := service.EntityShow(in.Entity)
 		if err != nil {
 			return nil, entityShowOutput{}, protocolError(err)
@@ -87,6 +120,10 @@ func NewServer(service *Service) *sdkmcp.Server {
 		_ = req
 		if err := requireEntity(in.Entity); err != nil {
 			return nil, objectListOutput{}, err
+		}
+		service, err := registry.service(in.Workspace)
+		if err != nil {
+			return nil, objectListOutput{}, protocolError(err)
 		}
 		objects, err := service.ObjectList(in.Entity)
 		if err != nil {
@@ -117,6 +154,10 @@ func NewServer(service *Service) *sdkmcp.Server {
 		if err := requireIdentifier(in.ID); err != nil {
 			return nil, objectGetOutput{}, err
 		}
+		service, err := registry.service(in.Workspace)
+		if err != nil {
+			return nil, objectGetOutput{}, protocolError(err)
+		}
 		obj, err := service.ObjectGet(in.Entity, in.ID)
 		if err != nil {
 			return nil, objectGetOutput{}, protocolError(err)
@@ -139,6 +180,10 @@ func NewServer(service *Service) *sdkmcp.Server {
 	}, func(ctx context.Context, req *sdkmcp.CallToolRequest, in repositoryExportInput) (*sdkmcp.CallToolResult, repositoryExportOutput, error) {
 		_ = ctx
 		_ = req
+		service, err := registry.service(in.Workspace)
+		if err != nil {
+			return nil, repositoryExportOutput{}, protocolError(err)
+		}
 		exported, err := service.RepositoryExport(in.Entities)
 		if err != nil {
 			return nil, repositoryExportOutput{}, protocolError(err)
@@ -156,6 +201,10 @@ func NewServer(service *Service) *sdkmcp.Server {
 			if err := requireEntity(in.Entity); err != nil {
 				return nil, filesListOutput{}, err
 			}
+		}
+		service, err := registry.service(in.Workspace)
+		if err != nil {
+			return nil, filesListOutput{}, protocolError(err)
 		}
 		files, err := service.FilesList(in.Entity)
 		if err != nil {
@@ -179,12 +228,16 @@ func NewHTTPHandler(service *Service, opts HTTPHandlerOptions) (http.Handler, er
 		return nil, errors.New("mcp: service is required")
 	}
 
+	return newRegistryHTTPHandler(registryForService(service), opts)
+}
+
+func newRegistryHTTPHandler(registry *Registry, opts HTTPHandlerOptions) (http.Handler, error) {
 	basePath, err := normalizeMountedBasePath(opts.BasePath)
 	if err != nil {
 		return nil, err
 	}
 
-	server := NewServer(service)
+	server := NewRegistryServer(registry)
 	handler := sdkmcp.NewStreamableHTTPHandler(func(*http.Request) *sdkmcp.Server {
 		return server
 	}, &sdkmcp.StreamableHTTPOptions{
@@ -200,17 +253,19 @@ func NewHTTPHandler(service *Service, opts HTTPHandlerOptions) (http.Handler, er
 
 // Run starts the MCP server over the currently supported transport.
 func Run(ctx context.Context, opts RunOptions) error {
-	if opts.Service == nil {
-		return errors.New("mcp: service is required")
+	if opts.Registry == nil {
+		if opts.Service == nil {
+			return errors.New("mcp: service is required")
+		}
+		opts.Registry = registryForService(opts.Service)
 	}
 
-	server := NewServer(opts.Service)
 	switch opts.Transport {
 	case "", "stdio":
 		if opts.Stdin == nil || opts.Stdout == nil {
 			return errors.New("mcp: stdio transport requires stdin and stdout")
 		}
-		return server.Run(ctx, &sdkmcp.IOTransport{
+		return NewRegistryServer(opts.Registry).Run(ctx, &sdkmcp.IOTransport{
 			Reader: nopReadCloser{Reader: opts.Stdin},
 			Writer: nopWriteCloser{Writer: opts.Stdout},
 		})
@@ -222,7 +277,7 @@ func Run(ctx context.Context, opts RunOptions) error {
 }
 
 func runHTTP(ctx context.Context, opts RunOptions) error {
-	handler, err := NewHTTPHandler(opts.Service, HTTPHandlerOptions{BasePath: opts.HTTPBasePath})
+	handler, err := newRegistryHTTPHandler(opts.Registry, HTTPHandlerOptions{BasePath: opts.HTTPBasePath})
 	if err != nil {
 		return err
 	}
@@ -267,12 +322,21 @@ func runHTTP(ctx context.Context, opts RunOptions) error {
 	}
 }
 
+type workspaceListOutput struct {
+	Workspaces []WorkspaceInfo `json:"workspaces"`
+}
+
+type entityListInput struct {
+	Workspace string `json:"workspace,omitempty" jsonschema:"workspace name from workspace_list; optional when exactly one workspace is registered"`
+}
+
 type entityListOutput struct {
 	Entities []string `json:"entities" jsonschema:"visible exact Mergeway entities"`
 }
 
 type entityShowInput struct {
-	Entity string `json:"entity" jsonschema:"exact Mergeway entity name"`
+	Workspace string `json:"workspace,omitempty" jsonschema:"workspace name from workspace_list; optional when exactly one workspace is registered"`
+	Entity    string `json:"entity" jsonschema:"exact Mergeway entity name"`
 }
 
 type entityShowOutput struct {
@@ -281,7 +345,8 @@ type entityShowOutput struct {
 }
 
 type objectListInput struct {
-	Entity string `json:"entity" jsonschema:"exact Mergeway entity name"`
+	Workspace string `json:"workspace,omitempty" jsonschema:"workspace name from workspace_list; optional when exactly one workspace is registered"`
+	Entity    string `json:"entity" jsonschema:"exact Mergeway entity name"`
 }
 
 type objectListOutput struct {
@@ -298,8 +363,9 @@ type objectSummary struct {
 }
 
 type objectGetInput struct {
-	Entity string `json:"entity" jsonschema:"exact Mergeway entity name"`
-	ID     string `json:"id" jsonschema:"object identifier"`
+	Workspace string `json:"workspace,omitempty" jsonschema:"workspace name from workspace_list; optional when exactly one workspace is registered"`
+	Entity    string `json:"entity" jsonschema:"exact Mergeway entity name"`
+	ID        string `json:"id" jsonschema:"object identifier"`
 }
 
 type objectGetOutput struct {
@@ -316,7 +382,8 @@ type objectRecord struct {
 }
 
 type repositoryExportInput struct {
-	Entities []string `json:"entities,omitempty" jsonschema:"optional exact Mergeway entity names to export; omit for all visible entities"`
+	Workspace string   `json:"workspace,omitempty" jsonschema:"workspace name from workspace_list; optional when exactly one workspace is registered"`
+	Entities  []string `json:"entities,omitempty" jsonschema:"optional exact Mergeway entity names to export; omit for all visible entities"`
 }
 
 type repositoryExportOutput struct {
@@ -324,7 +391,8 @@ type repositoryExportOutput struct {
 }
 
 type filesListInput struct {
-	Entity string `json:"entity,omitempty" jsonschema:"optional exact Mergeway entity name"`
+	Workspace string `json:"workspace,omitempty" jsonschema:"workspace name from workspace_list; optional when exactly one workspace is registered"`
+	Entity    string `json:"entity,omitempty" jsonschema:"optional exact Mergeway entity name"`
 }
 
 type filesListOutput struct {
@@ -349,6 +417,30 @@ func protocolError(err error) error {
 	switch {
 	case err == nil:
 		return nil
+	case errors.Is(err, ErrWorkspaceRequired):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "workspace_required", err.Error())
+	case errors.Is(err, ErrUnknownWorkspace):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "unknown_workspace", err.Error())
+	case errors.Is(err, ErrWorkspaceRequired):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "workspace_required", err.Error())
+	case errors.Is(err, ErrUnknownWorkspace):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "unknown_workspace", err.Error())
+	case errors.Is(err, ErrWorkspaceRequired):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "workspace_required", err.Error())
+	case errors.Is(err, ErrUnknownWorkspace):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "unknown_workspace", err.Error())
+	case errors.Is(err, ErrWorkspaceRequired):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "workspace_required", err.Error())
+	case errors.Is(err, ErrUnknownWorkspace):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "unknown_workspace", err.Error())
+	case errors.Is(err, ErrWorkspaceRequired):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "workspace_required", err.Error())
+	case errors.Is(err, ErrUnknownWorkspace):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "unknown_workspace", err.Error())
+	case errors.Is(err, ErrWorkspaceRequired):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "workspace_required", err.Error())
+	case errors.Is(err, ErrUnknownWorkspace):
+		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "unknown_workspace", err.Error())
 	case errors.Is(err, ErrUnknownEntity):
 		return newProtocolError(sdkjsonrpc.CodeInvalidParams, "unknown_entity", err.Error())
 	case errors.Is(err, ErrEntityNotAllowed):

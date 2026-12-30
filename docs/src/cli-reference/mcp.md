@@ -18,7 +18,8 @@ mergeway-mcp [flags]
 
 | Flag               | Description                                                                          |
 | ------------------ | ------------------------------------------------------------------------------------ |
-| `--root`           | Root folder of the Mergeway repository (defaults to `.`).                            |
+| `--root`           | Workspace directory or `name=path`. Repeat for multiple roots (defaults to `.`). |
+| `--discover`       | Recursively discover workspaces under configured roots at startup. |
 | `--transport`      | MCP transport: `stdio` or `http` (defaults to `stdio`).                             |
 | `--http-listen`    | Listen address for HTTP transport (defaults to `127.0.0.1:8080`).                   |
 | `--http-base-path` | Base path for HTTP transport (defaults to `/`). Only valid with `--transport=http`. |
@@ -27,7 +28,7 @@ mergeway-mcp [flags]
 ## Behavior
 
 - The server is read-only. It exposes repository inspection tools and does not support create, update, or delete operations.
-- `--entity` uses exact entity names. Allowing `Animal` does not implicitly expose `Dog`.
+- `--entity` uses exact entity names across workspaces. Allowing `Animal` does not implicitly expose `Dog`.
 - Repository state reloads on each request, so changes made after server startup become visible on later calls.
 - In `stdio` mode, keep stdout protocol-only. Any extra text written to stdout will break the MCP session.
 
@@ -63,10 +64,25 @@ Serve HTTP from a custom mount path:
 mergeway-mcp --root examples/full --transport=http --http-listen 127.0.0.1:9090 --http-base-path /mcp
 ```
 
+## Multiple workspaces
+
+```bash
+mergeway-mcp --root inventory=./inventory --root infrastructure=./infrastructure
+mergeway-mcp --root /path/to/repo --discover
+```
+
+Without `--discover`, only configurations directly in the specified directories are registered at startup. A directory without a configuration can serve as a discovery root. Discovery finds `mergeway.yaml` or `mergeway.yml` (in that order of preference) recursively, skips `.git` directories and does not follow directory symlinks. A single unnamed root is named `.` and descendants use relative directory paths. Multiple unnamed roots use their directory basenames as prefixes. Named roots use their explicit names as prefixes.
+
+Call `workspace_list` with `{}` to list registered workspaces, or `workspace_discover` with `{}` to rescan all configured roots and replace the registry. Both return `workspaces`, a list of objects with `name`, `root`, and `config_path`. A failed discovery leaves the previous registry available. An agent can trigger discovery even when `--discover` was omitted.
+
+All six inspection tools accept an optional `workspace` name, which is required when zero or multiple workspaces are registered. For example, `object_get` accepts `{"workspace":"inventory","entity":"Product","id":"P001"}`. Entity filtering applies independently in each workspace. At startup, allowed entity names must exist in at least one registered workspace if any are registered.
+
 ## Tool Surface
 
 The initial tool set is intentionally narrow and read-only:
 
+- `workspace_list`
+- `workspace_discover`
 - `entity_list`
 - `entity_show`
 - `object_list`
