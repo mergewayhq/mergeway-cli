@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	"github.com/mergewayhq/mergeway-cli/internal/config"
+	"github.com/mergewayhq/mergeway-cli/internal/okf"
 )
 
 var configFileNames = []string{"mergeway.yaml", "mergeway.yml"}
@@ -209,6 +210,12 @@ func collectOwnedDataFiles(root string, cfg *config.Config) (map[string][]string
 					return nil, fmt.Errorf("workspace: stat %s: %w", match, err)
 				}
 				if info.IsDir() {
+					continue
+				}
+
+				matchesEntity, err := okf.MatchesEntity(match, typeDef.Name, os.ReadFile)
+				// Keep malformed documents owned so the editor can report diagnostics.
+				if err == nil && !matchesEntity {
 					continue
 				}
 

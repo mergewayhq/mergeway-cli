@@ -7,6 +7,7 @@ import (
 
 	"github.com/mergewayhq/mergeway-cli/internal/config"
 	"github.com/mergewayhq/mergeway-cli/internal/fileutil"
+	"github.com/mergewayhq/mergeway-cli/internal/okf"
 )
 
 type includeMatch struct {
@@ -52,6 +53,10 @@ func loadTypeObjects(root string, typeDef *config.TypeDefinition, ops fileutil.O
 				File:    relPath(root, match.path),
 				Message: err.Error(),
 			})
+			continue
+		}
+
+		if parsed == nil {
 			continue
 		}
 
@@ -162,6 +167,10 @@ func resolveIncludeMatches(root string, typeDef *config.TypeDefinition, ops file
 		sort.Strings(globbed)
 
 		for _, path := range globbed {
+			if okf.IsReserved(path) {
+				continue
+			}
+
 			key := include.Path + "\x00" + include.Selector + "\x00" + path
 			if _, ok := seen[key]; ok {
 				continue

@@ -22,23 +22,24 @@ func parseDataFile(path string, expectedType string, selector string, ops fileut
 		return nil, err
 	}
 
+	if okf.IsFile(path) {
+		fields, err := okf.ConceptFields(path, content, expectedType)
+		if err != nil || fields == nil {
+			return nil, err
+		}
+		if selector != "" {
+			return nil, fmt.Errorf("OKF concepts do not support selectors")
+		}
+		return &parsedFile{TypeName: expectedType, Single: fields}, nil
+	}
+
 	if selector == "" {
 		var doc map[string]any
-		if okf.IsFile(path) {
-			frontmatter, body, err := okf.Parse(content)
-			if err != nil {
-				return nil, err
-			}
-			doc = frontmatter
-			doc["body"] = body
-		} else if err := yaml.Unmarshal(content, &doc); err != nil {
+		if err := yaml.Unmarshal(content, &doc); err != nil {
 			return nil, fmt.Errorf("unable to parse: %w", err)
 		}
 
 		typeName, hasType := getString(doc, "type")
-		if okf.IsFile(path) && (!hasType || typeName == "") {
-			return nil, fmt.Errorf("OKF document requires a non-empty type frontmatter property")
-		}
 		if hasType {
 			delete(doc, "type")
 		}

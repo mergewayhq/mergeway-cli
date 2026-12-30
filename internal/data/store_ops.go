@@ -6,6 +6,7 @@ import (
 	"sort"
 
 	"github.com/mergewayhq/mergeway-cli/internal/config"
+	"github.com/mergewayhq/mergeway-cli/internal/okf"
 )
 
 // List returns sorted identifiers for the specified type.
@@ -190,6 +191,19 @@ func (s *Store) CreateAt(typeName string, fields map[string]any, targetPath stri
 	}
 	if err != nil {
 		return nil, err
+	}
+
+	if okf.IsReserved(target.Path) {
+		return nil, fmt.Errorf("data: %s is reserved by OKF", target.Path)
+	}
+
+	if target.Format == formatOKF {
+		target.Multi = false
+		if _, err := s.ops.Stat(target.Path); err == nil {
+			return nil, fmt.Errorf("data: create target %s already exists", target.Path)
+		} else if !errors.Is(err, errFileNotFound) {
+			return nil, err
+		}
 	}
 
 	doc, err := s.loadFile(target.Path, typeDef.Name, "")

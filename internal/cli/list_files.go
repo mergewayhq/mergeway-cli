@@ -136,6 +136,13 @@ func collectListFileEntries(root string, cfg *config.Config, typeName string, gr
 				if !isListableDataPath(absMatch) {
 					continue
 				}
+				matchesEntity, err := okf.MatchesEntity(absMatch, typeDef.Name, os.ReadFile)
+				if err != nil {
+					return nil, fmt.Errorf("parse %s: %w", absMatch, err)
+				}
+				if !matchesEntity {
+					continue
+				}
 				if err := files.add(absMatch, typeDef); err != nil {
 					return nil, err
 				}

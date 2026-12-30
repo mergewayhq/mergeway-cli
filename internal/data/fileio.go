@@ -22,23 +22,27 @@ func (s *Store) loadFile(path string, expectedType string, selector string) (*fi
 
 	format := detectFormat(path)
 
+	if format == formatOKF {
+		fields, err := okf.ConceptFields(path, data, expectedType)
+		if err != nil {
+			return nil, fmt.Errorf("data: parse %s: %w", path, err)
+		}
+		if fields == nil {
+			return nil, nil
+		}
+		if selector != "" {
+			return nil, fmt.Errorf("data: OKF concepts do not support selectors")
+		}
+		return &fileContent{Path: path, TypeName: expectedType, Format: format, Single: fields}, nil
+	}
+
 	if selector == "" {
 		var doc map[string]any
-		if format == formatOKF {
-			frontmatter, body, err := okf.Parse(data)
-			if err != nil {
-				return nil, fmt.Errorf("data: parse %s: %w", path, err)
-			}
-			doc = frontmatter
-			doc["body"] = body
-		} else if err := yaml.Unmarshal(data, &doc); err != nil {
+		if err := yaml.Unmarshal(data, &doc); err != nil {
 			return nil, fmt.Errorf("data: parse %s: %w", path, err)
 		}
 
 		typeName, hasType := getString(doc, "type")
-		if format == formatOKF && (!hasType || typeName == "") {
-			return nil, fmt.Errorf("data: OKF document %s requires a non-empty type frontmatter property", path)
-		}
 		if hasType {
 			delete(doc, "type")
 		}

@@ -45,6 +45,7 @@ func TestFilesOKFExample(t *testing.T) {
 			expected: []map[string]string{
 				{"type": "Knowledge", "file": "data/concepts/customer-orders.md"},
 				{"type": "Knowledge", "file": "data/concepts/order-returns.okf"},
+				{"type": "Process", "file": "data/concepts/customer-support.md"},
 			},
 		},
 		{
@@ -53,6 +54,7 @@ func TestFilesOKFExample(t *testing.T) {
 			expected: []map[string]string{
 				{"type": "Knowledge", "file": "data/concepts/*.md"},
 				{"type": "Knowledge", "file": "data/concepts/*.okf"},
+				{"type": "Process", "file": "data/concepts/*.md"},
 			},
 		},
 	} {

@@ -7,6 +7,7 @@ import (
 	"sort"
 
 	"github.com/mergewayhq/mergeway-cli/internal/config"
+	"github.com/mergewayhq/mergeway-cli/internal/okf"
 )
 
 type includeMatch struct {
@@ -52,6 +53,10 @@ func (s *Store) loadExactAll(typeDef *config.TypeDefinition) ([]*Object, error) 
 		fc, err := s.loadFile(match.path, typeDef.Name, match.include.Selector)
 		if err != nil {
 			return nil, err
+		}
+
+		if fc == nil {
+			continue
 		}
 
 		if fc.TypeName != "" && fc.TypeName != typeDef.Name {
@@ -167,6 +172,10 @@ func (s *Store) findObjectInType(typeDef *config.TypeDefinition, id string) (*ob
 				continue
 			}
 			return nil, err
+		}
+
+		if fc == nil {
+			continue
 		}
 
 		if fc.TypeName != "" && fc.TypeName != typeDef.Name {
@@ -326,6 +335,10 @@ func (s *Store) resolveIncludeMatches(typeDef *config.TypeDefinition) ([]include
 				return nil, fmt.Errorf("data: stat %s: %w", match, err)
 			}
 			if info.IsDir() {
+				continue
+			}
+
+			if okf.IsReserved(match) {
 				continue
 			}
 

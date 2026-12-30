@@ -21,6 +21,61 @@ entities:
       tags:
         type: string
         repeated: true
+      generated: &generated
+        type: object
+        description: Actor and time of the latest meaningful content change
+        properties:
+          by:
+            type: string
+            required: true
+            description: OKF actor identifier (section 7)
+          at:
+            type: string
+            description: RFC 3339 timestamp
+      verified: &verified
+        type: object
+        repeated: true
+        properties:
+          by:
+            type: string
+            required: true
+            description: OKF actor identifier (section 7)
+          at:
+            type: string
+            required: true
+            description: RFC 3339 timestamp
+      sources: &sources
+        type: object
+        repeated: true
+        properties:
+          title: string
+          id: string
+          resource:
+            type: string
+            required: true
+            description: Source URI, bundle path, or scope description
+      stale_after: &stale_after
+        type: string
+        description: RFC 3339 review deadline
+      status: &status
+        type: string
+        description: Lifecycle status (draft, stable, deprecated)
       body:
         type: string
         required: true
+  Process:
+    description: Operational processes
+    identifier: $path
+    include:
+      - data/concepts/*.md
+    fields:
+      title: string
+      tags:
+        type: string
+        repeated: true
+      generated: *generated
+      verified: *verified
+      sources: *sources
+      stale_after: *stale_after
+      status: *status
+      body: string

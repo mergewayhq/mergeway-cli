@@ -52,6 +52,11 @@ func TestStoreLoadsOKFExampleBodyAndPathDerivedID(t *testing.T) {
 		t.Fatalf("new store: %v", err)
 	}
 
+	objects, err := store.LoadAll("Knowledge")
+	if err != nil || len(objects) != 2 {
+		t.Fatalf("expected two Knowledge concepts, got %v, %v", objects, err)
+	}
+
 	obj, err := store.Get("Knowledge", "customer-orders.md")
 	if err != nil {
 		t.Fatalf("get OKF concept: %v", err)

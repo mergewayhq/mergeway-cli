@@ -186,3 +186,5 @@ Contributor workflows, tooling, and release notes live in [`DEVELOPING.md`](DEVE
 ## License
 
 Mergeway CLI is released under the [MIT License](LICENSE.md).
+
+For Markdown knowledge bundles, see the [OKF v0.3 setup guide](website/content/docs/how-to/repositories/open-knowledge-format.md).

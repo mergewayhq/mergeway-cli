@@ -28,7 +28,7 @@ Without a selector, `.json` is decoded as JSON-compatible YAML, `.md` and `.okf`
 
 ## Entity association
 
-A non-selector document MAY have a top-level `type` string. If present, it MUST equal the including entity and is removed from record fields. If absent, the including entity supplies the type.
+A YAML or JSON non-selector document MAY have a top-level `type` string. If present, it MUST equal the including entity and is removed from record fields. If absent, the including entity supplies the type.
 
 A selector is a JSONPath expression applied to the decoded YAML or JSON value. It MUST parse, match at least one value, and each selected value MUST be a map. A selected map MAY declare matching `type` or `Type`; those keys are removed. One match is a single record and multiple matches form a multi-record source.
 

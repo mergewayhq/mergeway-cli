@@ -19,7 +19,7 @@ Configuration parsing, include resolution, normalization, inheritance constructi
 
 Repository validation proceeds in dependency order:
 
-1. **Format** resolves entity globs and decodes sources, `items`, selectors, and OKF documents. A conflicting document type, malformed source, invalid selector, or non-map record is an error.
+1. **Format** resolves entity globs and decodes sources, `items`, selectors, and OKF documents. A conflicting YAML or JSON document type, malformed source, invalid selector, or non-map record is an error.
 2. **Schema** derives identifiers and path fields, validates identifier patterns and uniqueness, enforces fields and nested properties, and constructs the assignable identifier index.
 3. **References** resolves every present reference value against that index, including descendants and union ambiguity.
 

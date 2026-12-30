@@ -13,9 +13,11 @@ bookToC: true
 
 ## Recognized sources
 
-An entity include that matches a `.md` or `.okf` file reads it as an Open Knowledge Format concept document. The document MUST begin with a line containing exactly `---` and MUST contain a later closing delimiter line. Content between the delimiters is decoded as a YAML map.
+An entity include that matches a `.md` or `.okf` file uses the [OKF v0.3 concept discovery rules](https://github.com/open-knowledge-format/open-knowledge-format/blob/main/SPEC.md). The reserved filenames `index.md` and `log.md` MUST be skipped at every directory level.
 
-Frontmatter MUST contain a non-empty `type` whose value exactly equals the including entity. `type` associates the source and is removed from record fields. Other frontmatter entries become fields. All content after the closing delimiter becomes the string field `body`, preserving its Markdown text.
+A concept begins with a line containing exactly `---` and has a later closing delimiter line. Content between the delimiters is decoded as a YAML map. A document without frontmatter or without a non-empty string `type` is skipped. Malformed frontmatter is a format error.
+
+A concept belongs to an included entity whose name equals its frontmatter `type`. Multiple entities MAY share the same include pattern. Mergeway removes `type` from the record fields. Other frontmatter entries become fields. All content after the closing delimiter becomes the string field `body`, preserving its Markdown text.
 
 The checked example is:
 
@@ -25,6 +27,6 @@ The checked example is:
 
 The resulting record follows ordinary [field validation](../fields/) and [reference validation](../identifiers-references/). It MUST obtain an identifier from a frontmatter field, `identifier: $path`, or a path-derived field that is also the configured identifier.
 
-One OKF document represents exactly one record. Selector and `items` multi-record semantics do not apply to its Markdown body. A `body` frontmatter key, if supplied, is replaced by the Markdown content.
+One OKF document represents exactly one record. Selectors are unsupported for OKF concepts. An `items` frontmatter key is an ordinary field. A `body` frontmatter key, if supplied, is replaced by the Markdown content.
 
 This mapping is the complete normative OKF behavior in version 1; the external OKF vocabulary does not implicitly create Mergeway fields or constraints.

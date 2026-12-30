@@ -11,6 +11,7 @@ import (
 
 	"github.com/mergewayhq/mergeway-cli/internal/config"
 	"github.com/mergewayhq/mergeway-cli/internal/format"
+	"github.com/mergewayhq/mergeway-cli/internal/okf"
 	"github.com/spf13/cobra"
 )
 
@@ -219,6 +220,13 @@ func collectConfiguredFiles(root string, cfg *config.Config) (*configuredFileSet
 					absMatch = filepath.Join(root, match)
 				}
 				absMatch = filepath.Clean(absMatch)
+				matchesEntity, err := okf.MatchesEntity(absMatch, typeDef.Name, os.ReadFile)
+				if err != nil {
+					return nil, fmt.Errorf("parse %s: %w", absMatch, err)
+				}
+				if !matchesEntity {
+					continue
+				}
 				if err := set.add(absMatch, typeDef); err != nil {
 					return nil, err
 				}

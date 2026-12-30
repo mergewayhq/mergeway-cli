@@ -19,6 +19,51 @@ func IsFile(path string) bool {
 	}
 }
 
+// IsReserved reports whether the filename is reserved by OKF v0.3.
+func IsReserved(path string) bool {
+	name := filepath.Base(path)
+	return name == "index.md" || name == "log.md"
+}
+
+// ConceptFields returns the fields of a concept of the requested type.
+// A nil map means the document is not a concept of that type.
+func ConceptFields(path string, content []byte, expectedType string) (map[string]any, error) {
+	if IsReserved(path) {
+		return nil, nil
+	}
+	if _, ok := delimiterEnd(string(content), 0); !ok {
+		return nil, nil
+	}
+	fields, body, err := Parse(content)
+	if err != nil {
+		return nil, err
+	}
+	typeName, ok := fields["type"].(string)
+	if !ok || strings.TrimSpace(typeName) == "" || typeName != expectedType {
+		return nil, nil
+	}
+	delete(fields, "type")
+	fields["body"] = body
+	return fields, nil
+}
+
+// MatchesEntity filters Markdown includes using OKF concept discovery rules.
+// Other file formats retain their existing include semantics.
+func MatchesEntity(path, expectedType string, readFile func(string) ([]byte, error)) (bool, error) {
+	if !IsFile(path) {
+		return true, nil
+	}
+	if IsReserved(path) {
+		return false, nil
+	}
+	content, err := readFile(path)
+	if err != nil {
+		return false, err
+	}
+	fields, err := ConceptFields(path, content, expectedType)
+	return fields != nil, err
+}
+
 // Parse extracts the YAML frontmatter and Markdown body from an OKF concept.
 func Parse(content []byte) (map[string]any, string, error) {
 	text := string(content)

@@ -10,6 +10,7 @@ import (
 	"strings"
 
 	internalconfig "github.com/mergewayhq/mergeway-cli/internal/config"
+	"github.com/mergewayhq/mergeway-cli/internal/okf"
 	"github.com/mergewayhq/mergeway-cli/internal/scalar"
 	"github.com/theory/jsonpath"
 	"gopkg.in/yaml.v3"
@@ -251,6 +252,17 @@ func parseLogicalObjectsFromFile(snapshot SnapshotRef, typeDef *diffSnapshotType
 }
 
 func parseIncludedSnapshotObjects(typeDef *diffSnapshotType, include diffSnapshotInclude, file SnapshotDataFile) ([]map[string]any, error) {
+	if okf.IsFile(file.Path) {
+		fields, err := okf.ConceptFields(file.Path, file.Content, typeDef.Name)
+		if err != nil || fields == nil {
+			return nil, err
+		}
+		if include.Selector != "" {
+			return nil, fmt.Errorf("OKF concepts do not support selectors")
+		}
+		return []map[string]any{fields}, nil
+	}
+
 	if include.Selector == "" {
 		var doc map[string]any
 		if err := yaml.Unmarshal(file.Content, &doc); err != nil {
