@@ -89,3 +89,10 @@ jobs:
           publish_branch: gh-pages
           publish_dir: docs/book
           force_orphan: true
+
+      - name: Trigger organization Hugo website deployment
+        if: success() && github.event_name == 'push'
+        env:
+          # Token with Actions: write access to mergewayhq/mergewayhq.github.io.
+          GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}
+        run: gh workflow run hugo.yaml --repo mergewayhq/mergewayhq.github.io --ref main
