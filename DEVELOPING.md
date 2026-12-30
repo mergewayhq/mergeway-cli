@@ -143,7 +143,7 @@ The project uses [GoReleaser](https://goreleaser.com/) for automated releases:
    git tag vX.Y.Z
    git push origin vX.Y.Z
    ```
-4. GitHub Actions runs CI on the tagged commit. After CI succeeds, the Release workflow automatically:
+4. GitHub Actions runs CI on the tagged commit, cancelling any earlier running push CI test job. After CI succeeds, the Release workflow automatically:
    - Builds `mergeway-cli`, `mergeway-diff`, `mergeway-lsp`, and `mergeway-mcp` for Linux, macOS, and Windows on `amd64` and `arm64`
    - Creates release assets (`.tar.gz` for Unix, `.zip` for Windows) for all four binaries
    - Generates checksums

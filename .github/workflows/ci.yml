@@ -10,6 +10,10 @@ on:
 jobs:
   build-test:
     runs-on: ubuntu-latest
+    concurrency:
+      # Share the group between main and version tags; isolate pull requests.
+      group: ci-build-test-${{ github.event_name == 'push' && 'push' || github.ref }}
+      cancel-in-progress: ${{ github.ref_type == 'tag' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
