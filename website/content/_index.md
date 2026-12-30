@@ -39,5 +39,6 @@ Use `mergeway-cli` to validate, inspect, modify, format, and export records. Add
 ## Start here
 - [Build your first Mergeway repository](/docs/tutorials/first-repository/) with a fixed, tested example.
 - [Install the Mergeway tools](/docs/how-to/install/) for your platform and workflow.
+- [Install the Mergeway CLI agent skill](/docs/how-to/cli/install-skill/) to help Codex, Claude Code, and other coding agents work with Mergeway repositories.
 - [Understand the repository model](/docs/explanation/repository-model/) before adapting Mergeway to existing data.
 - [Choose a component](/docs/components/) when you already know the kind of integration you need.

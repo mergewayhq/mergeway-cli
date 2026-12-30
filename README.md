@@ -7,6 +7,7 @@ For full product and documentation coverage, visit:
 - [Mergeway website](https://mergewayhq.github.io)
 - [Build your first repository](https://mergewayhq.github.io/docs/tutorials/first-repository/)
 - [Mergeway CLI reference](https://mergewayhq.github.io/docs/reference/cli/)
+- [Mergeway CLI agent skill](website/static/skills/mergeway-cli/SKILL.md)
 - [Mergeway Python SDK](https://mergewayhq.github.io/docs/components/python/)
 - [How-to guides](https://mergewayhq.github.io/docs/how-to/)
 
