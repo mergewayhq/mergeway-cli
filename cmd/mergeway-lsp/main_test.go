@@ -100,7 +100,7 @@ func TestNewLoggerStderrSelectionAndDefaultLevel(t *testing.T) {
 		t.Fatal("stderr logger returned an unexpected closer")
 	}
 	logger.Debug("hidden-debug")
-	logger.LogAttrs(nil, slog.LevelInfo, "visible-info")
+	logger.LogAttrs(t.Context(), slog.LevelInfo, "visible-info")
 
 	if strings.Contains(stderr.String(), "hidden-debug") || !strings.Contains(stderr.String(), "visible-info") {
 		t.Fatalf("unexpected default-level stderr log: %q", stderr.String())

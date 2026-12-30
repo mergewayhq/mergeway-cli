@@ -11,7 +11,7 @@ Use this guide when you are extending the CLI itself. For installation and every
 
 ### Optional
 
-- [`golangci-lint`](https://golangci-lint.run/) v2.4.0 or newer if you plan to run linting locally (CI uses v2.4.0)
+- [`golangci-lint`](https://golangci-lint.run/) v2.4.0 or newer for local linting and the pre-commit hook (CI uses v2.4.0)
 - Hugo Extended 0.161.1 and Lychee 0.23.0 for the future public website (provided by devenv)
 - [mdbook](https://rust-lang.github.io/mdBook/) for the temporary legacy-site build
 
@@ -85,7 +85,8 @@ If you add an editor-facing feature, prefer extending shared workspace/index hel
 
 ### Linting
 
-- `make lint` runs `golangci-lint run` (CI uses golangci-lint v2.4.0)
+- `make lint` runs `golangci-lint run` across the entire Go module (CI uses golangci-lint v2.4.0).
+- The pre-commit lint hook invokes `make lint` on every commit using the executable on your PATH. Install it with `pre-commit install` and run it manually with `pre-commit run golangci-lint --all-files`.
 
 ### Testing
 

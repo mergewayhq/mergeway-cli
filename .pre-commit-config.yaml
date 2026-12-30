@@ -13,12 +13,14 @@ repos:
           - colored
           - -d
           - "{extends: relaxed, rules: {document-start: false}}"
-  - repo: https://github.com/golangci/golangci-lint
-    rev: v2.4.0
+  - repo: local
     hooks:
       - id: golangci-lint
-        args: ["--config=.golangci.yml"]
+        name: golangci-lint
+        entry: make lint
+        language: system
         pass_filenames: false
+        always_run: true
   - repo: local
     hooks:
       - id: go-fmt
