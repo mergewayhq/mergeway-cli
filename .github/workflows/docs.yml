@@ -5,6 +5,10 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_call:
+    secrets:
+      WEBSITE_DISPATCH_TOKEN:
+        required: true
 
 permissions:
   contents: write
@@ -75,14 +79,18 @@ jobs:
       - name: Build documentation
         shell: devenv shell bash -- -e {0}
         run: |
-          export VERSION=$(
-            docker run --pull=always ghcr.io/mergewayhq/mergeway-cli version \
-            | sed -n 's/.*version: \([0-9]\+\.[0-9]\+\.[0-9]\+\).*/\1/p'
-          )
+          if [[ "$GITHUB_REF_TYPE" == 'tag' ]]; then
+            export VERSION="${GITHUB_REF_NAME#v}"
+          else
+            export VERSION=$(
+              docker run --pull=always ghcr.io/mergewayhq/mergeway-cli version \
+              | sed -n 's/.*version: \([0-9]\+\.[0-9]\+\.[0-9]\+\).*/\1/p'
+            )
+          fi
           mdbook build docs
 
       - name: Deploy to GitHub Pages
-        if: github.event_name == 'push'
+        if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         uses: peaceiris/actions-gh-pages@v3
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
@@ -91,7 +99,7 @@ jobs:
           force_orphan: true
 
       - name: Trigger organization Hugo website deployment
-        if: success() && github.event_name == 'push'
+        if: success() && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
         env:
           # Token with Actions: write access to mergewayhq/mergewayhq.github.io.
           GH_TOKEN: ${{ secrets.WEBSITE_DISPATCH_TOKEN }}

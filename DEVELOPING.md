@@ -150,6 +150,7 @@ The project uses [GoReleaser](https://goreleaser.com/) for automated releases:
    - Publishes the release with all assets
    - Builds and publishes the CLI-only GHCR image
    - The embedded version comes from `internal/version/VERSION`, so the file must match the release tag before publishing
+5. After CI and Release succeed, GitHub Actions publishes the tagged documentation and triggers the organization Hugo website workflow. Pushes to `main` and pull requests continue to build and validate docs.
 
 See `.github/workflows/release.yml` and `.goreleaser.yaml` for configuration details.
 
