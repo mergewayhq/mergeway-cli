@@ -28,7 +28,7 @@ Install it in your repository to share it with collaborators, or in your persona
 | Codex | `.agents/skills/mergeway-cli/` | `~/.agents/skills/mergeway-cli/` |
 | Claude Code | `.claude/skills/mergeway-cli/` | `~/.claude/skills/mergeway-cli/` |
 
-Project paths are relative to the repository root. See the [Codex skills documentation](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) and [Claude Code skills documentation](https://code.claude.com/docs/en/skills#choose-where-skills-load) for additional supported locations.
+Project paths are relative to the repository root. See the [Codex skills documentation](https://learn.chatgpt.com/docs/build-skills#where-codex-loads-local-skills) and [Claude Code skills documentation](https://code.claude.com/docs/en/skills) for additional supported locations.
 
 ## 3. Download the skill
 
