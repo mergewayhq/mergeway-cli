@@ -1,10 +1,6 @@
 name: Docs
 
 on:
-  push:
-    branches: [main]
-  pull_request:
-    branches: [main]
   workflow_call:
     secrets:
       WEBSITE_DISPATCH_TOKEN:
@@ -79,14 +75,7 @@ jobs:
       - name: Build documentation
         shell: devenv shell bash -- -e {0}
         run: |
-          if [[ "$GITHUB_REF_TYPE" == 'tag' ]]; then
-            export VERSION="${GITHUB_REF_NAME#v}"
-          else
-            export VERSION=$(
-              docker run --pull=always ghcr.io/mergewayhq/mergeway-cli version \
-              | sed -n 's/.*version: \([0-9]\+\.[0-9]\+\.[0-9]\+\).*/\1/p'
-            )
-          fi
+          export VERSION="${GITHUB_REF_NAME#v}"
           mdbook build docs
 
       - name: Deploy to GitHub Pages

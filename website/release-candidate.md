@@ -28,7 +28,7 @@ make website-release-candidate
 tar -tzf mergeway-website-release-candidate.tar.gz | sort
 ```
 
-This uses the CI production base URL and produces a deterministic archive whose root is the publish directory. On a pull request or `main` build, download the Actions artifact named `mergeway-website-release-candidate-<commit>`; do not use the mdBook deployment artifact as the Hugo preview.
+This uses the CI production base URL and produces a deterministic archive whose root is the publish directory. After CI and Release succeed for a version tag, download the Actions artifact named `mergeway-website-release-candidate-<commit>` from the Docs workflow.
 
 For a local artifact-only preview, extract into a temporary directory and use a static server. Do not use `hugo server` for final parity review because that rebuilds pages with a preview base URL.
 
